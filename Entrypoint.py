@@ -106,14 +106,20 @@ async def get_media_route(owner: str):
       
 @app.post("/setmedia/{owner}/{user}/{media:path}")
 async def set_media_route(owner: str, user: str, media: str):
-	store_media(owner, user, media)
+	try:
+		store_media(owner, user, media)
+	except ValueError as exc:
+		raise HTTPException(status_code=400, detail=str(exc)) from exc
 	await media_socket_manager.push_update(owner)
 	return {"message": "Media set successfully."}
 
 @app.post("/setmediatop/{owner}/{user}/{media:path}")
 async def set_media_top_route(owner: str, user: str, media: str):
 	# Insert at the FRONT of the queue (owner songs from the Mediashare site).
-	store_media_top(owner, user, media)
+	try:
+		store_media_top(owner, user, media)
+	except ValueError as exc:
+		raise HTTPException(status_code=400, detail=str(exc)) from exc
 	await media_socket_manager.push_update(owner)
 	return {"message": "Media set at top successfully."}
       
